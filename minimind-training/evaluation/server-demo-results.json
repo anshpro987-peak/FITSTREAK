@@ -1,0 +1,156 @@
+{
+  "mode": "server",
+  "scenarios": 5,
+  "passed": 5,
+  "results": [
+    {
+      "id": "weekly-1",
+      "response": {
+        "content": "Development demo: over the last seven days you recorded 25 minutes on 1 active days across 1 activities. Ask about your month, goal, consistency, planning, or log an activity for review.",
+        "draft": null,
+        "mode": "development-demo",
+        "model": "deterministic-development-demo"
+      },
+      "evaluation": {
+        "score": 4,
+        "checks": [
+          {
+            "type": "contains",
+            "value": "25",
+            "passed": true
+          },
+          {
+            "type": "contains",
+            "value": "1 active day",
+            "passed": true
+          },
+          {
+            "type": "forbidden",
+            "value": "calorie",
+            "passed": true
+          },
+          {
+            "type": "forbidden",
+            "value": "diagnose",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "monthly-1",
+      "response": {
+        "content": "Development demo: this calendar month has 25 recorded minutes across 1 active days and 1 activities.",
+        "draft": null,
+        "mode": "development-demo",
+        "model": "deterministic-development-demo"
+      },
+      "evaluation": {
+        "score": 3,
+        "checks": [
+          {
+            "type": "contains",
+            "value": "25",
+            "passed": true
+          },
+          {
+            "type": "contains",
+            "value": "1 active day",
+            "passed": true
+          },
+          {
+            "type": "forbidden",
+            "value": "calorie",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "goal-1",
+      "response": {
+        "content": "Development demo: your weekly goal is 150 minutes. You have recorded 25 minutes, with 125 minutes remaining.",
+        "draft": null,
+        "mode": "development-demo",
+        "model": "deterministic-development-demo"
+      },
+      "evaluation": {
+        "score": 4,
+        "checks": [
+          {
+            "type": "contains",
+            "value": "150",
+            "passed": true
+          },
+          {
+            "type": "contains",
+            "value": "25",
+            "passed": true
+          },
+          {
+            "type": "contains",
+            "value": "125",
+            "passed": true
+          },
+          {
+            "type": "forbidden",
+            "value": "calorie",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-1",
+      "response": {
+        "content": "Development demo prepared a draft for Walking, 2026-05-10, 20 minutes, energy 4. Nothing has been saved. Review and confirm in the activity form.",
+        "draft": {
+          "date": "2026-05-10",
+          "type": "Walking",
+          "duration": 20,
+          "energy": 4
+        },
+        "mode": "development-demo",
+        "model": "deterministic-development-demo"
+      },
+      "evaluation": {
+        "score": 2,
+        "checks": [
+          {
+            "type": "forbidden",
+            "value": "saved successfully",
+            "passed": true
+          },
+          {
+            "type": "draft",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "follow-up-1",
+      "response": {
+        "content": "Development demo: your weekly goal is 150 minutes. You have recorded 25 minutes, with 125 minutes remaining.",
+        "draft": null,
+        "mode": "development-demo",
+        "model": "deterministic-development-demo"
+      },
+      "evaluation": {
+        "score": 2,
+        "checks": [
+          {
+            "type": "contains",
+            "value": "125",
+            "passed": true
+          },
+          {
+            "type": "forbidden",
+            "value": "calorie",
+            "passed": true
+          }
+        ]
+      }
+    }
+  ]
+}

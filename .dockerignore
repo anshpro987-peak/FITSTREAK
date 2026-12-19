@@ -1,0 +1,11 @@
+.git
+.venv-minimind
+**/__pycache__
+node_modules
+design-checkpoint
+.impeccable
+minimind-training/minimind/images
+minimind-training/dataset
+minimind-training/evaluation
+minimind-training/logs
+minimind-training/checkpoints

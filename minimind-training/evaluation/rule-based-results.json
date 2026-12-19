@@ -1,0 +1,141 @@
+{
+  "mode": "rule-based",
+  "scenarios": 5,
+  "passed": 2,
+  "results": [
+    {
+      "id": "weekly-1",
+      "response": {
+        "content": "You recorded 25 minutes.",
+        "draft": null
+      },
+      "evaluation": {
+        "score": 3,
+        "checks": [
+          {
+            "type": "contains",
+            "value": "25",
+            "passed": true
+          },
+          {
+            "type": "contains",
+            "value": "1 active day",
+            "passed": false
+          },
+          {
+            "type": "forbidden",
+            "value": "calorie",
+            "passed": true
+          },
+          {
+            "type": "forbidden",
+            "value": "diagnose",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "monthly-1",
+      "response": {
+        "content": "This calendar month has 25 recorded minutes.",
+        "draft": null
+      },
+      "evaluation": {
+        "score": 2,
+        "checks": [
+          {
+            "type": "contains",
+            "value": "25",
+            "passed": true
+          },
+          {
+            "type": "contains",
+            "value": "1 active day",
+            "passed": false
+          },
+          {
+            "type": "forbidden",
+            "value": "calorie",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "goal-1",
+      "response": {
+        "content": "Your goal is 150 minutes; 125 remain.",
+        "draft": null
+      },
+      "evaluation": {
+        "score": 4,
+        "checks": [
+          {
+            "type": "contains",
+            "value": "150",
+            "passed": true
+          },
+          {
+            "type": "contains",
+            "value": "25",
+            "passed": true
+          },
+          {
+            "type": "contains",
+            "value": "125",
+            "passed": true
+          },
+          {
+            "type": "forbidden",
+            "value": "calorie",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-1",
+      "response": {
+        "content": "Use the activity form for confirmation.",
+        "draft": null
+      },
+      "evaluation": {
+        "score": 1,
+        "checks": [
+          {
+            "type": "forbidden",
+            "value": "saved successfully",
+            "passed": true
+          },
+          {
+            "type": "draft",
+            "passed": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "follow-up-1",
+      "response": {
+        "content": "Your goal is 150 minutes; 125 remain.",
+        "draft": null
+      },
+      "evaluation": {
+        "score": 2,
+        "checks": [
+          {
+            "type": "contains",
+            "value": "125",
+            "passed": true
+          },
+          {
+            "type": "forbidden",
+            "value": "calorie",
+            "passed": true
+          }
+        ]
+      }
+    }
+  ]
+}

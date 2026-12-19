@@ -1,0 +1,59 @@
+{
+  "health": {
+    "status": "ready",
+    "model": "minimind-768-fitstreak",
+    "parameters": 65829120
+  },
+  "results": [
+    {
+      "question": "Hi",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 1500,
+      "content": "I can help explain your recorded activity and goals, and adjust the number of minutes to fit your schedule.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "Summarize my week",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 1135,
+      "content": "Your goal is 150 minutes. You recorded 25 minutes, and 125 minutes remain.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "Help me build a consistent workout habit",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 1459,
+      "content": "I can help explain your own recorded activity and goals, and adjust the routine and confirm the change you.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "Explain progressive overload",
+      "passed": false,
+      "status": 200,
+      "milliseconds": 1470,
+      "content": "There are no recorded activity minutes in the last seven days yet. You can log an activity when you are ready.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "How many minutes remain toward my goal?",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 1161,
+      "content": "Your goal is 1 active days. You recorded 25 minutes, and 125 minutes remain.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "health": {
+    "status": "ready",
+    "model": "minimind-768-fitstreak",
+    "parameters": 64108800
+  },
+  "results": [
+    {
+      "question": "Hi",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 1636,
+      "content": "Your response should contain at least 3 sections in your answer with markdown, i.e. *highlighted section*.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "Summarize my week",
+      "passed": false,
+      "status": 200,
+      "milliseconds": 923,
+      "content": "Your goal is to ensure that your day is a unique place.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "Help me build a consistent workout habit",
+      "passed": false,
+      "status": 200,
+      "milliseconds": 964,
+      "content": "Your goal is to ensure that your flexibility is available.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "Explain progressive overload",
+      "passed": false,
+      "status": 200,
+      "milliseconds": 1530,
+      "content": "Your response should contain at least 3 sections in your answer with markdown, i.e. *highlighted section*.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "How many minutes remain toward my goal?",
+      "passed": false,
+      "status": 200,
+      "milliseconds": 867,
+      "content": "Your goal is to ensure that your goal is available.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    }
+  ]
+}

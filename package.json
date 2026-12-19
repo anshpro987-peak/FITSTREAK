@@ -1,0 +1,18 @@
+{
+  "name": "fitstreak-ai",
+  "version": "2.0.0",
+  "private": true,
+  "description": "FITSTREAK browser app with secure server-side AI coach integration",
+  "scripts": {
+    "deploy:prepare": "node prepare-minimind.cjs",
+    "deploy:build": "node prepare-minimind.cjs && docker build -t fitstreak .",
+    "test:minimind": "node --test minimind-integration-tests.cjs",
+    "test:notifications": "node --test smart-notifications-tests.cjs",
+    "build:ui": "node build-ui.cjs",
+    "start": "node server.js",
+    "test": "node tests.cjs && node concurrency.cjs && node benchmark.cjs && node product-tests.cjs && node experience-tests.cjs && node --test onboarding-tests.cjs mobile-navigation-tests.cjs theme-preference-tests.cjs calendar-tests.cjs && node server-tests.cjs && node backend-tests.cjs && node mcp-tests.cjs && npm run test:minimind && npm run test:notifications"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

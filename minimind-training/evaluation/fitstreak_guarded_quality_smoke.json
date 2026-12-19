@@ -1,0 +1,59 @@
+{
+  "health": {
+    "status": "ready",
+    "model": "minimind-768-fitstreak",
+    "parameters": 65829120
+  },
+  "results": [
+    {
+      "question": "Hi",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 1351,
+      "content": "Hi! I can help with your movement habits, activity summaries, or weekly goal.",
+      "draft": null,
+      "mode": "guidance",
+      "model": "FITSTREAK coach guidance"
+    },
+    {
+      "question": "Summarize my week",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 6,
+      "content": "In the last seven days, you recorded 25 minutes across 1 active day and 1 activity.",
+      "draft": null,
+      "mode": "calculated",
+      "model": "FITSTREAK activity totals"
+    },
+    {
+      "question": "Help me build a consistent workout habit",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 1444,
+      "content": "Start with a short activity you enjoy, at a time that fits your day. Keep the plan flexible and leave room for rest.",
+      "draft": null,
+      "mode": "guidance",
+      "model": "FITSTREAK coach guidance"
+    },
+    {
+      "question": "Explain progressive overload",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 1120,
+      "content": "Progressive overload means gradually adjusting a strength activity as you adapt. Focus on comfortable technique and allow time for recovery.",
+      "draft": null,
+      "mode": "guidance",
+      "model": "FITSTREAK coach guidance"
+    },
+    {
+      "question": "How many minutes remain toward my goal?",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 3,
+      "content": "Your weekly goal is 150 minutes. You have recorded 25 minutes, with 125 minutes remaining.",
+      "draft": null,
+      "mode": "calculated",
+      "model": "FITSTREAK activity totals"
+    }
+  ]
+}

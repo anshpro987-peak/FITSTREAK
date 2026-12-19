@@ -1,0 +1,2 @@
+# PyTorch is installed separately for the target CPU or GPU environment.
+transformers==4.57.6

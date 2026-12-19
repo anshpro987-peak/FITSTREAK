@@ -1,0 +1,59 @@
+{
+  "health": {
+    "status": "ready",
+    "model": "minimind-768-fitstreak",
+    "parameters": 65829120
+  },
+  "results": [
+    {
+      "question": "Hi",
+      "passed": false,
+      "status": 200,
+      "milliseconds": 1511,
+      "content": "I can help explain your recorded activity and goals, considerations and recovery, and review the activity when it felt and confirm the details.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "Summarize my week",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 9,
+      "content": "In the last seven days, you recorded 25 minutes across 1 active day and 1 activity.",
+      "draft": null,
+      "mode": "calculated",
+      "model": "FITSTREAK activity totals"
+    },
+    {
+      "question": "Help me build a consistent workout habit",
+      "passed": false,
+      "status": 200,
+      "milliseconds": 1583,
+      "content": "Open Act with Settings and edit your weekly movement. Choose a reminder time that feels useful. I can help you understand what you need assistance with?",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "Explain progressive overload",
+      "passed": false,
+      "status": 200,
+      "milliseconds": 1055,
+      "content": "Your movement do not need to be able to understand what you're facing. You can only help me understand your activity and goals.",
+      "draft": null,
+      "mode": "provider",
+      "model": "MiniMind 768 (FITSTREAK LoRA)"
+    },
+    {
+      "question": "How many minutes remain toward my goal?",
+      "passed": true,
+      "status": 200,
+      "milliseconds": 2,
+      "content": "Your weekly goal is 150 minutes. You have recorded 25 minutes, with 125 minutes remaining.",
+      "draft": null,
+      "mode": "calculated",
+      "model": "FITSTREAK activity totals"
+    }
+  ]
+}
