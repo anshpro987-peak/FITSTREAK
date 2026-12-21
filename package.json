@@ -10,7 +10,7 @@
     "test:notifications": "node --test smart-notifications-tests.cjs",
     "build:ui": "node build-ui.cjs",
     "start": "node server.js",
-    "test": "node tests.cjs && node concurrency.cjs && node benchmark.cjs && node product-tests.cjs && node experience-tests.cjs && node --test onboarding-tests.cjs mobile-navigation-tests.cjs theme-preference-tests.cjs calendar-tests.cjs && node server-tests.cjs && node backend-tests.cjs && node mcp-tests.cjs && npm run test:minimind && npm run test:notifications"
+    "test": "node tests.cjs && node concurrency.cjs && node benchmark.cjs && node product-tests.cjs && node experience-tests.cjs && node --test onboarding-tests.cjs mobile-navigation-tests.cjs theme-preference-tests.cjs calendar-tests.cjs && node security-tests.cjs && node --test coach-summary-tests.cjs && node server-tests.cjs && node backend-tests.cjs && node mcp-tests.cjs && npm run test:minimind && npm run test:notifications"
   },
   "engines": {
     "node": ">=18"

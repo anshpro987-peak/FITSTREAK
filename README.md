@@ -119,16 +119,10 @@ No deployment has been performed by this project, so the actual custom domain an
 With Node.js installed, run:
 
 ~~~powershell
-node tests.cjs
-node concurrency.cjs
-node benchmark.cjs
-node product-tests.cjs
-node server-tests.cjs
-node mcp-tests.cjs
-node backend-tests.cjs
+npm test
 ~~~
 
-The dependency-free tests check CSP metadata, shared-origin and frame guards, calendar calculations, workflows, pagination, storage failures and malformed data using a simulated DOM and LocalStorage. The concurrency test uses two independent store instances, a lock queue and forced write interleavings. The benchmark measures history rendering for 20,000 entries using a DOM test double. These tests do not replace testing in real browser tabs.
+The dependency-free test suite checks CSP metadata, shared-origin and frame guards, calendar calculations, workflows, pagination, storage failures and malformed data using a simulated DOM and LocalStorage. The concurrency test uses two independent store instances, a lock queue and forced write interleavings. The benchmark measures history rendering for 20,000 entries using a DOM test double. Security tests cover request validation, host/origin controls, integration authorization and least-privilege migrations. These tests do not replace testing in real browser tabs.
 
 ## Files
 
@@ -150,6 +144,10 @@ The dependency-free tests check CSP metadata, shared-origin and frame guards, ca
 - `BACKEND_API_CONTRACT.md` documents implemented authentication, profile, activity and messaging contracts.
 - `SUPABASE_SETUP.md` documents migration, credentials, RLS verification and Vercel/Turnstile setup.
 - `MCP_INTEGRATIONS.md` documents the MCP adapter, consent model, and planned Health Connect/calendar pathways.
+
+## Attribution and license
+
+FITSTREAK is maintained by [anshpro987-peak](https://github.com/anshpro987-peak). Development assistance has included GitHub Copilot; project maintainers retain review and release responsibility. The project is licensed under the MIT License in [LICENSE](LICENSE).
 # Frontend presentation sources
 
 For the local MiniMind inference integration and checkpoint setup, see [MINIMIND_INFERENCE.md](MINIMIND_INFERENCE.md).

@@ -46,7 +46,7 @@
       <a class="brand" href="#dashboard" aria-label="FITSTREAK dashboard"><span class="brand-mark"><svg><use href="#i-mark"/></svg></span><span>FIT<span class="brand-green">STREAK</span></span></a>
       <div class="nav-caption">WORKSPACE</div>
       <nav aria-label="Main navigation" class="navigation">
-        <a href="#dashboard" data-view="dashboard"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
+        <a href="#dashboard" data-view="dashboard" aria-label="Dashboard"><svg><use href="#i-grid"/></svg><span class="nav-label-full">Dashboard</span><span class="nav-label-short" aria-hidden="true">Home</span></a>
         <a href="#history" data-view="history" aria-label="Activity history"><svg><use href="#i-list"/></svg><span class="nav-label-full">Activity history</span><span class="nav-label-short" aria-hidden="true">History</span></a>
         <a href="#goal" data-view="goal"><svg><use href="#i-target"/></svg><span>Weekly goal</span></a>
         <a href="#coach" data-view="coach" aria-label="Activity coach"><svg><use href="#i-spark"/></svg><span class="nav-label-full">Activity coach</span><span class="nav-label-short" aria-hidden="true">Coach</span></a>
@@ -97,12 +97,24 @@
         <section id="goal-view" class="view" hidden><div class="card panel goal-panel"><h2>Weekly movement goal</h2><p>Choose a comfortable target for any rolling seven-day period. You can change it whenever you like.</p><form id="goal-form"><label for="goal-input">Goal in minutes</label><input id="goal-input" type="number" min="1" max="10080" step="1" required><button class="primary" type="submit">Save goal</button></form></div></section>
         <section id="coach-view" class="view card panel" hidden>
           <h2>Activity coach</h2>
+          <!-- Temporary release state. Remove this block and the hidden attribute below to restore chat. -->
+          <div class="coach-construction" aria-labelledby="coach-construction-title">
+            <div class="coach-construction-icon" aria-hidden="true"><svg><use href="#i-spark"/></svg></div>
+            <div class="coach-construction-content">
+              <span class="coach-construction-status"><span aria-hidden="true"></span> Under construction</span>
+              <h3 id="coach-construction-title">Your coach workspace is getting an upgrade.</h3>
+              <p>We’re improving the quality and reliability of AI Coach. Chat is temporarily paused while we work on it. Your existing conversations and activity data are preserved.</p>
+              <a class="secondary coach-construction-link" href="#dashboard">Back to dashboard <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <div id="coach-live-workspace" hidden>
           <div class="coach-status"><span class="status-dot"></span> Coach workspace <span class="credit-status">Credit balance unavailable</span></div>
           <p class="panel-context">MiniMind explains your recorded activity and goals. Conversation history is kept in this tab. The coach shows an unavailable message if inference cannot run.</p>
           <div id="coach-prompts" class="product-actions"></div>
           <div id="coach-messages" class="coach-messages" role="log" aria-live="polite" aria-label="Coach conversation"></div>
           <form id="coach-form" class="product-form"><label for="coach-input">Message the coach</label><input id="coach-input" maxlength="500" required placeholder="Ask about your week or log a walk"><div class="product-actions"><button class="primary">Send message</button><button class="secondary" id="clear-chat" type="button">Clear conversation</button></div></form>
           <div id="coach-preview" hidden class="notice conflict-notice"></div>
+          </div>
         </section>
         <section id="planner-view" class="view card panel" hidden>
           <h2>Movement planner</h2><p class="panel-context">Plan a session for a date. Planned sessions do not count as recorded activity.</p>

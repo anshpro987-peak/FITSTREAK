@@ -35,8 +35,10 @@ async function main() {
       results.push({ question, passed, status: response.status, milliseconds: Date.now() - start, ...body });
       console.log(JSON.stringify(results.at(-1)));
     }
-    const output = path.join(__dirname, '..', 'evaluation', 'fitstreak_guarded_quality_smoke.json');
-    fs.writeFileSync(output, JSON.stringify({ health, results }, null, 2), { flag: 'wx' });
+    if (!process.argv.includes('--no-report')) {
+      const output = path.join(__dirname, '..', 'evaluation', 'fitstreak_guarded_quality_smoke.json');
+      fs.writeFileSync(output, JSON.stringify({ health, results }, null, 2), { flag: 'wx' });
+    }
     if (results.some(r => !r.passed)) process.exitCode = 1;
   } finally {
     server.close();

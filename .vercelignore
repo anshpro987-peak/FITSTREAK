@@ -1,0 +1,8 @@
+minimind-training/out/
+minimind-training/checkpoints/
+minimind-training/logs/
+minimind-training/minimind/
+.venv-minimind/
+node_modules/
+.env
+.env.*

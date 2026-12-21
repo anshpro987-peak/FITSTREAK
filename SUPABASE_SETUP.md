@@ -19,10 +19,11 @@ Use the Supabase SQL editor or Supabase CLI:
 supabase db push
 ```
 
-The migration is:
+Apply both migrations in timestamp order:
 
 ```text
 supabase/migrations/20261219000000_fitstreak_backend.sql
+supabase/migrations/20261221000000_least_privilege_grants.sql
 ```
 
 The migration creates:
@@ -38,6 +39,7 @@ The migration creates:
 - RLS policies
 - security-definer RPCs for conversation creation and membership management
 - security-invoker RPCs for conversation/message pagination
+- least-privilege table and RPC grants
 
 ## Auth provider
 

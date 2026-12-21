@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('node:http');
+const net = require('node:net');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -160,7 +161,7 @@ function consistency(context) {
 }
 
 function executeTool(name, args, context) {
-  const hasNoArguments = args && typeof args === 'object' && Object.keys(args).length === 0;
+  const hasNoArguments = args && typeof args === 'object' && !Array.isArray(args) && Object.keys(args).length === 0;
   if (name === 'get_weekly_summary' && hasNoArguments) return weeklySummary(context);
   if (name === 'get_monthly_summary' && hasNoArguments) return monthlySummary(context);
   if (name === 'get_goal_status') {
@@ -192,9 +193,10 @@ function classifyCoachTask(text) {
   if (/^(hi|hello|hey)[!. ]*$/.test(q)) return 'greeting';
   if (/\bprogressive overload\b/.test(q)) return 'progressive-overload';
   if (/\b(habit|routine)\b/.test(q) && /\b(help|build|consistent|consistency|start)\b/.test(q)) return 'habit';
-  if (/\b(goal|target)\b/.test(q) && /\b(remain|remaining|left|progress|reached)\b/.test(q)) return 'goal';
-  if (/\b(summarize|summary|totals|review)\b/.test(q) && /\b(week|weekly|seven days)\b/.test(q)) return 'week';
-  if (/\b(summarize|summary|totals|review)\b/.test(q) && /\b(month|monthly)\b/.test(q)) return 'month';
+  if (/\b(goal|target)\b/.test(q) && /\b(remain|remaining|left|progress|reached|explain|status|close)\b/.test(q)) return 'goal';
+  const asksForSummary = /\b(summarize|summary|summaries|totals|review|progress|how (?:is|was|am)|how (?:much|many) (?:did|have)|what (?:did|have)|breakdown|overview)\b/.test(q);
+  if (asksForSummary && /\b(week|weekly|seven days|7 days)\b/.test(q)) return 'week';
+  if (asksForSummary && /\b(month|monthly)\b/.test(q)) return 'month';
   return 'general';
 }
 
@@ -204,9 +206,12 @@ function calculatedCoachResponse(task, context) {
     const s = task === 'week' ? weeklySummary(context) : monthlySummary(context);
     const period = task === 'week' ? 'the last seven days' : 'this calendar month';
     content = `In ${period}, you recorded ${s.minutes} minutes across ${s.activeDays} active ${s.activeDays === 1 ? 'day' : 'days'} and ${s.count} ${s.count === 1 ? 'activity' : 'activities'}.`;
+    const breakdown = Object.entries(s.mix).map(([type, minutes]) => `${type}: ${minutes} min`).join(', ');
+    if (breakdown) content += ` Activity breakdown: ${breakdown}.`;
   } else if (task === 'goal') {
     const g = executeTool('get_goal_status', {}, context);
     content = `Your weekly goal is ${g.goal} minutes. You have recorded ${g.recordedMinutes} minutes, with ${g.remainingMinutes} minutes remaining.`;
+    if (g.reached) content += ' Your recorded total meets your current goal.';
   } else return null;
   return { content, draft: null, mode: 'calculated', model: 'FITSTREAK activity totals' };
 }
@@ -386,8 +391,22 @@ function securityHeaders() {
     'x-frame-options': 'DENY',
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer',
-    'permissions-policy': 'camera=(), microphone=(), geolocation=()'
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+    'cross-origin-opener-policy': 'same-origin',
+    'cross-origin-resource-policy': 'same-origin',
+    'x-permitted-cross-domain-policies': 'none'
   };
+}
+
+function normalizeHostname(value) {
+  const raw = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (!raw) return '';
+  try {
+    const parsed = new URL(raw.includes('://') ? raw : 'http://' + raw);
+    return parsed.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
+  } catch {
+    return '';
+  }
 }
 
 function createServer(options = {}) {
@@ -404,9 +423,17 @@ function createServer(options = {}) {
     url: (options.miniMindUrl || process.env.FITSTREAK_MINIMIND_URL || '').replace(/[/]+$/, ''),
     timeoutMs: Number(options.miniMindTimeoutMs || process.env.FITSTREAK_MINIMIND_TIMEOUT_MS || 120000)
   };
-  const miniMindUnavailable = Boolean(options.miniMindUnavailable ||
-    (process.env.NODE_ENV === 'production' && !localMiniMind.url));
+  // A missing local MiniMind must not disable the serverless provider/demo paths.
+  const miniMindUnavailable = Boolean(options.miniMindUnavailable);
   const providerAuthRequired = Boolean(!localMiniMind.url && config.baseUrl && config.apiKey && !config.proxyToken);
+  const hostedPlatform = Boolean(options.hostedPlatform ?? process.env.VERCEL);
+  const configuredHosts = Array.isArray(options.allowedHosts) ? options.allowedHosts :
+    String(options.allowedHosts ?? process.env.FITSTREAK_ALLOWED_HOSTS ?? '').split(',');
+  const allowedHosts = new Set(configuredHosts.map(normalizeHostname).filter(Boolean));
+  allowedHosts.add('localhost');
+  const allowUnauthenticatedIntegrations =
+    options.allowUnauthenticatedIntegrations === true ||
+    process.env.FITSTREAK_ALLOW_UNAUTHENTICATED_INTEGRATIONS === 'true';
   const backendApi = createSupabaseBackend({
     url: options.supabaseUrl || process.env.SUPABASE_URL || '',
     anonKey: options.supabaseAnonKey || process.env.SUPABASE_ANON_KEY || '',
@@ -437,6 +464,21 @@ function createServer(options = {}) {
     timeoutMs: Number(options.mcpTimeoutMs || process.env.FITSTREAK_MCP_TIMEOUT_MS || 10000),
     maxResponseBytes: Number(options.mcpMaxResponseBytes || process.env.FITSTREAK_MCP_MAX_RESPONSE_BYTES || 1048576)
   });
+
+  // Capture this before any await: serverless runtimes may release the request
+  // socket once its body has been consumed.
+  function clientAddress(request) {
+    const address = request.socket?.remoteAddress;
+    return typeof address === 'string' && address.length <= 128 ? address : '';
+  }
+
+  function hostAllowed(host) {
+    if (hostedPlatform) return true;
+    if (typeof host !== 'string' || /[@/?#\\\s]/.test(host)) return false;
+    const hostname = normalizeHostname(host);
+    if (!hostname) return false;
+    return allowedHosts.has(hostname) || net.isIP(hostname) !== 0;
+  }
 
   function rateLimited(address) {
     const now = Date.now();
@@ -479,8 +521,8 @@ function createServer(options = {}) {
     const host = request.headers.host;
     const fetchSite = request.headers['sec-fetch-site'];
     try {
-      if (!host) {
-        sendJson(response, 403, { error: 'Request origin is not allowed.' });
+      if (!host || !hostAllowed(host)) {
+        sendJson(response, 403, { error: 'Request host is not allowed.' });
         return false;
       }
       if (!origin) {
@@ -519,7 +561,21 @@ function createServer(options = {}) {
     return true;
   }
 
+  function integrationMutationAllowed(request, response) {
+    if (providerConfigured || providerAuthRequired) {
+      return providerRequestAllowed(request, response);
+    }
+    if (process.env.NODE_ENV === 'production' && !allowUnauthenticatedIntegrations) {
+      sendJson(response, 403, {
+        error: 'Integration changes require authenticated proxy access in production.'
+      });
+      return false;
+    }
+    return true;
+  }
+
   async function handleCoach(request, response) {
+    const remoteAddress = clientAddress(request);
     if (!requestAllowed(request, response)) return;
     if (!providerRequestAllowed(request, response)) return;
     const contentType = String(request.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
@@ -527,7 +583,7 @@ function createServer(options = {}) {
       sendJson(response, 415, { error: 'Content-Type must be application/json.' });
       return;
     }
-    if (rateLimited(request.socket.remoteAddress || 'unknown')) {
+    if (rateLimited(remoteAddress || 'unknown')) {
       sendJson(response, 429, { error: 'Too many requests. Try again later.' });
       return;
     }
@@ -570,7 +626,9 @@ function createServer(options = {}) {
 
   async function handleIntegration(request, response, url) {
       if (!requestAllowed(request, response)) return;
-      if (request.method === 'GET' && url.pathname === '/api/integrations/status') {
+      const isStatus = request.method === 'GET' && url.pathname === '/api/integrations/status';
+      if (!isStatus && !integrationMutationAllowed(request, response)) return;
+      if (isStatus) {
         sendJson(response, 200, integrationManager.status());
         return;
       }
@@ -629,6 +687,7 @@ function createServer(options = {}) {
   }
 
   async function handleBackend(request, response, url) {
+    const remoteAddress = clientAddress(request);
     if (!requestAllowed(request, response)) return;
     if (!backendApi.configured) {
     sendJson(response, 503, { error: { code: 'backend_not_configured', message: 'Supabase backend is not configured.' } });
@@ -653,7 +712,19 @@ function createServer(options = {}) {
     }
     try {
     let body = null;
-    if (method !== 'GET') body = await readBody(request);
+    if (method !== 'GET') {
+      try {
+        body = await readBody(request);
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          throw new BackendError(400, 'invalid_json', 'Request body must be valid JSON.');
+        }
+        if (/Request exceeds the 100 KB limit/.test(error?.message || '')) {
+          throw new BackendError(413, 'request_too_large', 'Request body is too large.');
+        }
+        throw error;
+      }
+    }
     if (body !== null && (!body || typeof body !== 'object' || Array.isArray(body))) {
       throw new BackendError(400, 'invalid_request', 'Request body must be a JSON object.');
     }
@@ -662,7 +733,7 @@ function createServer(options = {}) {
       (pathname === '/api/auth/signup' || pathname === '/api/auth/otp/request' ||
        pathname === '/api/auth/otp/resend' || pathname === '/api/auth/recovery/request');
     if (turnstileRoute) {
-      const verification = await turnstileVerifier.verify(body?.turnstile_token, request.socket.remoteAddress);
+      const verification = await turnstileVerifier.verify(body?.turnstile_token, remoteAddress || undefined);
       if (!verification.verified) {
         sendJson(response, verification.configured ? 403 : 503, {
           error: {
@@ -674,7 +745,7 @@ function createServer(options = {}) {
       }
     }
     if (method === 'POST' && (pathname === '/api/auth/otp/request' || pathname === '/api/auth/otp/resend')) {
-      const limit = otpRateLimited(request.socket.remoteAddress || 'unknown', body?.email);
+      const limit = otpRateLimited(remoteAddress || 'unknown', body?.email);
       if (limit.limited) {
         sendJson(response, 429, {
           error: { code: 'otp_cooldown', message: 'OTP resend cooldown is active.' },
@@ -821,7 +892,7 @@ if (require.main === module) {
     }
     const port = Number(process.env.PORT || 8000);
     const host = process.env.FITSTREAK_HOST || '127.0.0.1';
-    const server = createServer({ miniMindUrl: managed?.url, miniMindUnavailable: !managed });
+    const server = createServer({ miniMindUrl: managed?.url });
     server.on('close', () => managed?.stop());
     server.on('error', error => {
       managed?.stop();
@@ -833,9 +904,9 @@ if (require.main === module) {
     }
     server.listen(port, host, () => {
       console.log(`FITSTREAK listening on ${host}:${server.address().port}`);
-      console.log(managed ? 'MiniMind is ready.' : 'AI Coach is unavailable until the checkpoint and Python runtime are present.');
+      console.log(managed ? 'MiniMind is ready.' : 'AI Coach is using the labelled development demo (no local MiniMind was started).');
     });
   })().catch(error => { console.error(error.message); process.exitCode = 1; });
 }
 
-module.exports = { createServer, validateContext, validateMessages, executeTool, demoResponse, classifyCoachTask };
+module.exports = { createServer, validateContext, validateMessages, executeTool, demoResponse, classifyCoachTask, calculatedCoachResponse };

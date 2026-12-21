@@ -124,44 +124,86 @@ $$;
 revoke all on function public.is_conversation_admin(uuid,uuid) from public;
 grant execute on function public.is_conversation_admin(uuid,uuid) to authenticated;
 
+drop policy if exists "profiles_select_own" on public.profiles;
+drop policy if exists "profiles_select_own" on public.profiles;
 create policy "profiles_select_own" on public.profiles for select using (auth.uid() = id);
+drop policy if exists "profiles_insert_own" on public.profiles;
+drop policy if exists "profiles_insert_own" on public.profiles;
 create policy "profiles_insert_own" on public.profiles for insert with check (auth.uid() = id);
+drop policy if exists "profiles_update_own" on public.profiles;
+drop policy if exists "profiles_update_own" on public.profiles;
 create policy "profiles_update_own" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
 
+drop policy if exists "activities_select_own" on public.activities;
+drop policy if exists "activities_select_own" on public.activities;
 create policy "activities_select_own" on public.activities for select using (auth.uid() = user_id);
+drop policy if exists "activities_insert_own" on public.activities;
+drop policy if exists "activities_insert_own" on public.activities;
 create policy "activities_insert_own" on public.activities for insert with check (auth.uid() = user_id);
+drop policy if exists "activities_update_own" on public.activities;
+drop policy if exists "activities_update_own" on public.activities;
 create policy "activities_update_own" on public.activities for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "activities_delete_own" on public.activities;
+drop policy if exists "activities_delete_own" on public.activities;
 create policy "activities_delete_own" on public.activities for delete using (auth.uid() = user_id);
 
+drop policy if exists "goals_select_own" on public.goals;
+drop policy if exists "goals_select_own" on public.goals;
 create policy "goals_select_own" on public.goals for select using (auth.uid() = user_id);
+drop policy if exists "goals_insert_own" on public.goals;
+drop policy if exists "goals_insert_own" on public.goals;
 create policy "goals_insert_own" on public.goals for insert with check (auth.uid() = user_id);
+drop policy if exists "goals_update_own" on public.goals;
+drop policy if exists "goals_update_own" on public.goals;
 create policy "goals_update_own" on public.goals for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "goals_delete_own" on public.goals;
+drop policy if exists "goals_delete_own" on public.goals;
 create policy "goals_delete_own" on public.goals for delete using (auth.uid() = user_id);
 
+drop policy if exists "preferences_select_own" on public.preferences;
+drop policy if exists "preferences_select_own" on public.preferences;
 create policy "preferences_select_own" on public.preferences for select using (auth.uid() = user_id);
+drop policy if exists "preferences_insert_own" on public.preferences;
+drop policy if exists "preferences_insert_own" on public.preferences;
 create policy "preferences_insert_own" on public.preferences for insert with check (auth.uid() = user_id);
+drop policy if exists "preferences_update_own" on public.preferences;
+drop policy if exists "preferences_update_own" on public.preferences;
 create policy "preferences_update_own" on public.preferences for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "preferences_delete_own" on public.preferences;
+drop policy if exists "preferences_delete_own" on public.preferences;
 create policy "preferences_delete_own" on public.preferences for delete using (auth.uid() = user_id);
 
+drop policy if exists "conversations_select_member" on public.conversations;
+drop policy if exists "conversations_select_member" on public.conversations;
 create policy "conversations_select_member" on public.conversations for select using (
   public.is_conversation_member(conversations.id, auth.uid())
 );
+drop policy if exists "conversations_update_admin" on public.conversations;
+drop policy if exists "conversations_update_admin" on public.conversations;
 create policy "conversations_update_admin" on public.conversations for update using (
   public.is_conversation_admin(conversations.id, auth.uid())
 ) with check (
   public.is_conversation_admin(conversations.id, auth.uid())
 );
 
+drop policy if exists "conversation_members_select_member" on public.conversation_members;
+drop policy if exists "conversation_members_select_member" on public.conversation_members;
 create policy "conversation_members_select_member" on public.conversation_members for select using (
   public.is_conversation_member(conversation_members.conversation_id, auth.uid())
 );
 
+drop policy if exists "messages_select_member" on public.messages;
+drop policy if exists "messages_select_member" on public.messages;
 create policy "messages_select_member" on public.messages for select using (
   public.is_conversation_member(messages.conversation_id, auth.uid())
 );
+drop policy if exists "messages_insert_member" on public.messages;
+drop policy if exists "messages_insert_member" on public.messages;
 create policy "messages_insert_member" on public.messages for insert with check (
   auth.uid() = sender_id and public.is_conversation_member(messages.conversation_id, auth.uid())
 );
+drop policy if exists "messages_delete_sender" on public.messages;
+drop policy if exists "messages_delete_sender" on public.messages;
 create policy "messages_delete_sender" on public.messages for delete using (auth.uid() = sender_id);
 
 create or replace function public.create_conversation(p_member_ids uuid[], p_title text)
